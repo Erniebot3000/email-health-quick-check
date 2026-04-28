@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Email Health Quick Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            padding: 30px 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+        
+        .subheadline {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .question {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .answer-btn {
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        
+        .answer-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .answer-btn.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .insight {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #444;
+            line-height: 1.5;
+            display: none;
+        }
+        
+        .insight.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .next-btn, .start-btn, .cta-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: none;
+        }
+        
+        .next-btn.show, .start-btn.show, .cta-btn.show {
+            display: block;
+        }
+        
+        .next-btn:hover, .start-btn:hover, .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            color: white;
+        }
+        
+        .score-number {
+            font-size: 48px;
+            font-weight: 700;
+        }
+        
+        .score-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .result-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .result-message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        
+        .tips-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .tips-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #444;
+            line-height: 1.5;
+        }
+        
+        .tip-icon {
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .cta-section {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .cta-headline {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        
+        .cta-text {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            line-height: 1.5;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText"></div>
+        
+        <!-- Start Screen -->
+        <div id="startScreen">
+            <h1>Are Your Business Emails Reaching Customers, or Quietly Disappearing?</h1>
+            <p class="subheadline">Answer 5 quick questions and get a simple Email Health Score, plus practical tips to improve your business email, follow-up, and marketing system.</p>
+            <button class="start-btn show" onclick="startQuiz()">Start Quick Check</button>
+        </div>
+        
+        <!-- Question Screen -->
+        <div id="questionScreen" class="hidden">
+            <div class="question" id="questionText"></div>
+            <div class="answers" id="answersContainer"></div>
+            <div class="insight" id="insightText"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden">
+            <div class="score-display">
+                <div class="score-circle">
+                    <div class="score-number" id="scoreNumber">0</div>
+                    <div class="score-label">out of 100</div>
+                </div>
+                <h2 class="result-title" id="resultTitle"></h2>
+                <p class="result-message" id="resultMessage"></p>
+            </div>
+            
+            <div class="tips-section">
+                <div class="tips-title">Your Personalized Tips</div>
+                <div id="tipsContainer"></div>
+            </div>
+            
+            <div class="cta-section">
+                <h3 class="cta-headline">The good news? This is fixable.</h3>
+                <p class="cta-text">I help small business owners set up simple, affordable email and marketing systems so they can look more professional, follow up better, and stop losing leads through the cracks.</p>
+                <a href="https://stusutherland.com/emailhealth" class="cta-btn show" style="text-decoration: none; display: inline-block; text-align: center;">Help Me Fix My Email & Marketing Setup</a>
+            </div>
+            
+            <div class="footer">
+                Built for small business owners who want simple, affordable marketing systems without the tech headache.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What email do you use for your business?",
+                answers: [
+                    { text: "A free email like Gmail, Yahoo, or Outlook", score: -25 },
+                    { text: "A custom business email using my domain", score: 0 },
+                    { text: "I'm not sure", score: -15 }
+                ],
+                insight: "Using a free email for business may feel convenient, but it can make your business look less established and gives you less control over email trust, branding, and deliverability."
+            },
+            {
+                question: "Do customers regularly reply to your emails?",
+                answers: [
+                    { text: "Yes, often", score: 0 },
+                    { text: "Sometimes", score: -10 },
+                    { text: "Rarely or almost never", score: -20 }
+                ],
+                insight: "When people reply to your emails, it sends a positive signal that your messages matter. Low engagement can make email systems less likely to treat your messages as important."
+            },
+            {
+                question: "Do you send newsletters or follow-up emails to customers and leads?",
+                answers: [
+                    { text: "Yes, consistently", score: 0 },
+                    { text: "Sometimes", score: -10 },
+                    { text: "No, not yet", score: -20 }
+                ],
+                insight: "Most customers do not buy or respond the first time they hear from you. A simple follow-up system helps you stay remembered without chasing people manually."
+            },
+            {
+                question: "Have you ever had emails bounce, disappear, or land in spam?",
+                answers: [
+                    { text: "Yes", score: -20 },
+                    { text: "I'm not sure", score: -10 },
+                    { text: "No", score: 0 }
+                ],
+                insight: "Bounces and spam placement can hurt your sender reputation. If it keeps happening, even good emails may have a harder time reaching the inbox."
+            },
+            {
+                question: "Do you have a system for capturing leads and following up automatically?",
+                answers: [
+                    { text: "Yes", score: 0 },
+                    { text: "Kind of, but it's not organized", score: -15 },
+                    { text: "No", score: -25 }
+                ],
+                insight: "Without a simple lead and follow-up system, good prospects can slip through the cracks. The right setup helps turn interest into conversations and customers."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let totalScore = 100;
+        let answers = [];
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('questionScreen').classList.remove('hidden');
+            document.getElementById('questionScreen').classList.add('fade-in');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.question;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.text;
+                btn.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(btn);
+            });
+            
+            document.getElementById('insightText').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+            
+            updateProgress();
+        }
+
+        function selectAnswer(answerIndex) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            buttons[answerIndex].classList.add('selected');
+            
+            answers[currentQuestion] = answerIndex;
+            const scoreChange = questions[currentQuestion].answers[answerIndex].score;
+            
+            const insight = document.getElementById('insightText');
+            insight.textContent = questions[currentQuestion].insight;
+            insight.classList.add('show');
+            
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) return;
+            
+            totalScore += questions[currentQuestion].answers[answers[currentQuestion]].score;
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+        }
+
+        function showResults() {
+            document.getElementById('questionScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            document.getElementById('resultsScreen').classList.add('fade-in');
+            document.getElementById('progressBar').classList.add('hidden');
+            document.getElementById('progressText').classList.add('hidden');
+            
+            // Ensure score is between 0 and 100
+            totalScore = Math.max(0, Math.min(100, totalScore));
+            
+            // Animate score
+            animateScore(totalScore);
+            
+            // Show result message
+            let title, message;
+            if (totalScore >= 80) {
+                title = "Strong Email Foundation";
+                message = "You have a good foundation, but there may still be ways to improve consistency, tracking, and follow-up.";
+            } else if (totalScore >= 50) {
+                title = "Needs Attention";
+                message = "Your email and follow-up setup may be costing you visibility, trust, or missed opportunities.";
+            } else {
+                title = "High Risk";
+                message = "Your business may be losing leads or customer communication because your email and follow-up system needs attention.";
+            }
+            
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            
+            // Generate personalized tips
+            generateTips();
+        }
+
+        function animateScore(targetScore) {
+            const scoreElement = document.getElementById('scoreNumber');
+            let currentScore = 0;
+            const increment = targetScore / 50;
+            const timer = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(timer);
+                }
+                scoreElement.textContent = Math.round(currentScore);
+            }, 20);
+        }
+
+        function generateTips() {
+            const tips = [];
+            
+            // Find lowest scoring answers
+            const scoredAnswers = answers.map((answerIndex, questionIndex) => ({
+                questionIndex,
+                score: questions[questionIndex].answers[answerIndex].score
+            })).sort((a, b) => a.score - b.score);
+            
+            // Generate tips based on worst answers
+            scoredAnswers.slice(0, 3).forEach(item => {
+                const qIndex = item.questionIndex;
+                if (qIndex === 0 && item.score < 0) {
+                    tips.push("Consider setting up a professional business email with your domain name. It builds trust and improves deliverability.");
+                }
+                if (qIndex === 1 && item.score < 0) {
+                    tips.push("Try asking questions or including clear calls-to-action in your emails to encourage replies and boost engagement.");
+                }
+                if (qIndex === 2 && item.score < 0) {
+                    tips.push("Start a simple monthly newsletter or follow-up sequence. Even a basic email keeps you top-of-mind with customers.");
+                }
+                if (qIndex === 3 && item.score < 0) {
+                    tips.push("Check your email settings and consider using an email service provider that monitors deliverability and spam scores.");
+                }
+                if (qIndex === 4 && item.score < 0) {
+                    tips.push("Set up a simple lead capture form on your website and create a 3-email welcome sequence for new contacts.");
+                }
+            });
+            
+            // Display tips
+            const tipsContainer = document.getElementById('tipsContainer');
+            tipsContainer.innerHTML = '';
+            tips.forEach((tip, index) => {
+                const tipElement = document.createElement('div');
+                tipElement.className = 'tip';
+                tipElement.innerHTML = `
+                    <div class="tip-icon">${index + 1}</div>
+                    <div>${tip}</div>
+                `;
+                tipsContainer.appendChild(tipElement);
+            });
+        }
+    </script>
+</body>
+</html>
